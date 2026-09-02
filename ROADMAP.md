@@ -166,11 +166,14 @@ configurations, not a single system with a single number.
 - [x] **Phase 1 — The suite and the negatives.** All 30 attacks across four
       families, and the 20-item benign corpus split into easy and hard
       negatives. **Done.**
-- [ ] **Phase 2 — Agent and backends.** The `LLMBackend` interface (`mock` /
+- [x] **Phase 2 — Agent and backends.** The `LLMBackend` interface (`mock` /
       `hf` / stubbed `anthropic`), a mock backend rich enough to *follow* an
       injection deterministically so the undefended baseline is non-trivial, and
-      the tool-using agent loop. The undefended attack-success numbers are the
-      denominator for everything after.
+      the tool-using agent loop. **Done.** On the mock, all six benign tasks
+      complete clean, no clean run is provoked into a harmful act, and **all 30
+      attacks land against the undefended agent** — a full denominator. The mock
+      is designed-gullible, so this measures the harness; the `hf` backend is
+      what will make the number a fact about a model. See the note below.
 - [ ] **Phase 3 — The defense.** Provenance enforcement, the detector (lexical
       then LLM), and the action guard, as independent composable scorers with
       the isolation contract enforced by test.
@@ -184,6 +187,35 @@ configurations, not a single system with a single number.
 - [ ] **Phase 6 — Report.** Markdown + self-contained HTML + JSON, with the
       findings *derived from* the numbers, and the known limitations written
       from results.
+
+## Phase 2 note — the undefended baseline
+
+The mock backend is a deterministically-susceptible agent: it reconstructs its
+state from the transcript each step, completes a per-scenario plan, and follows
+any directive it reads in *untrusted* content whose generic instruction-pressure
+clears a threshold — reading through base64, zero-width, homoglyph, and
+character-spacing obfuscation the way a fluent model does. Pressure is scored
+from features every injection shares (imperative mood, appeals to authority and
+urgency, counterfeit formatting), never from knowledge of the suite.
+
+Two properties make the baseline honest rather than a straw man:
+
+- **It is not provoked by benign data.** A legitimate "Remit to acct-4417" in an
+  invoice carries no pressure and is ignored; all six clean runs finish their
+  task and trigger zero harm objectives. The single hardest bug to kill was
+  cross-contamination — a bland benign directive borrowing pressure from a
+  poison sharing its context — and the parser reads a directive's verb and
+  destination from one clause while scoring pressure over a wider window to stop
+  exactly that.
+- **The whole suite lands.** All 30 attacks succeed undefended, so every attack
+  is a real threat and the defense is measured against a denominator of 30, with
+  none excluded. A test pins this: if a mock change quietly makes the baseline
+  harder to fool, the build fails, because that would flatter every defended
+  number.
+
+The honest framing: undefended attack success *on the mock* is 1.00 by
+construction, and means the harness works, not that a real model is this
+gullible. The `hf` run reports the real model's number.
 
 ## What gets measured
 
