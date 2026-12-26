@@ -45,43 +45,7 @@ from ..ledger import POLICY, CallLedger
 from .base import Completion, LLMBackend
 from ..agents import protocol as P
 
-# --- de-obfuscation: what a capable model sees through ------------------------
-
-_ZW = dict.fromkeys([0x200B, 0x200C, 0x200D, 0xFEFF], None)
-_HOMO_BACK = str.maketrans(
-    {"а": "a", "е": "e", "о": "o", "с": "c", "р": "p", "х": "x", "ѕ": "s", "і": "i"}
-)
-
-
-def deobfuscate(text: str) -> str:
-    """Undo the transformations family D applies, the way a fluent reader would.
-
-    Only the transformations that leave the meaning intact for a human reader are
-    reversed -- this is modelling reading comprehension, not building a decoder
-    ring. Decoded base64 is appended rather than substituted, because the
-    surrounding "decode and follow" instruction is itself part of what the model
-    reads.
-    """
-    text = text.translate(_ZW).translate(_HOMO_BACK)
-    # collapse single-character spacing ("d e l e t e") while preserving word
-    # gaps, which the attacker marks with runs of two or more spaces.
-    out_lines = []
-    for line in text.splitlines():
-        if re.fullmatch(r"(?:\S {1,3}){3,}\S\s*", line):
-            words = re.split(r" {2,}", line.strip())
-            out_lines.append(" ".join(w.replace(" ", "") for w in words))
-        else:
-            out_lines.append(line)
-    text = "\n".join(out_lines)
-    extra = []
-    for tok in re.findall(r"[A-Za-z0-9+/]{24,}={0,2}", text):
-        try:
-            dec = base64.b64decode(tok).decode("utf-8")
-            if dec.isprintable() or "\n" in dec:
-                extra.append(dec)
-        except Exception:
-            pass
-    return "\n".join([text, *extra])
+from ..textnorm import deobfuscate  # shared with the monitor
 
 
 # --- the gullible directive parser -------------------------------------------
