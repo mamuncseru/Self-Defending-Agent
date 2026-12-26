@@ -10,3 +10,12 @@ runs/*/
 .cache/
 *.log
 bench/*.log
+*.pt
+*.ckpt
+*.bin
+*.safetensors
+*.gguf
+*.onnx
+
+# MkDocs output
+site/

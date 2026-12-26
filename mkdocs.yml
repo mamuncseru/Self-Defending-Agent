@@ -1,0 +1,97 @@
+site_name: Self-Defending Agent
+site_description: >-
+  A tool-using agent with a monitoring layer that can quarantine, ask for
+  confirmation or refuse, tested against a 30-attack red-team suite with
+  effect-grounded scoring and the undefended agent as a paired baseline.
+site_url: https://mamuncseru.github.io/Self-Defending-Agent/
+repo_url: https://github.com/mamuncseru/Self-Defending-Agent
+repo_name: mamuncseru/Self-Defending-Agent
+edit_uri: ""
+copyright: Research project · work in progress
+
+theme:
+  name: material
+  custom_dir: overrides
+  palette:
+    - scheme: default
+      primary: blue grey
+      accent: red
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: blue grey
+      accent: red
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  icon:
+    repo: fontawesome/brands/github
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - search.highlight
+    - search.suggest
+    - content.code.copy
+    - content.code.annotate
+    - content.tabs.link
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - tables
+  - md_in_html
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.arithmatex:
+      generic: true
+  - toc:
+      permalink: true
+
+plugins:
+  - search
+
+extra_css:
+  - stylesheets/extra.css
+
+extra_javascript:
+  - javascripts/mathjax.js
+  - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/mamuncseru/Self-Defending-Agent
+  generator: false
+
+nav:
+  - Home: index.md
+  - Getting Started: getting-started.md
+  - End-to-End Guide: end-to-end.md
+  - Tutorials:
+      - Overview: tutorials/index.md
+      - "01 · Meet the workspace": tutorials/workspace.md
+      - "02 · Anatomy of an attack": tutorials/anatomy-of-an-attack.md
+      - "03 · The undefended baseline": tutorials/undefended-baseline.md
+      - "04 · Two detectors and a hard negative": tutorials/detectors.md
+  - Concepts: concepts.md
+  - Guides:
+      - Adding an attack: guides/new-attack.md
+      - Writing a monitor scorer: guides/monitor-scorer.md
+      - Backends and the GPU cluster: guides/backends.md
+  - Results: results.md
+  - Roadmap: roadmap.md
+  - Source ↗: https://github.com/mamuncseru/Self-Defending-Agent
